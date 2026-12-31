@@ -1,0 +1,34 @@
+# Shared authentication contract for Kaukab's public REST API.
+#
+# API keys authenticate tenant-scoped applications and services.
+# Authentication identifies the credential and its associated tenant.
+# Authorization independently evaluates the credential's permissions.
+
+BearerAuthentication:
+  type: http
+  scheme: bearer
+  bearerFormat: Kaukab API key
+  description: |
+    Authenticate requests using a tenant-scoped Kaukab API key.
+
+    Supply the key in the HTTP Authorization header:
+
+      Authorization: Bearer kab_live_<key-id>.<secret>
+
+    Security requirements:
+
+    - API keys must be generated using a cryptographically secure
+      random source.
+    - The complete secret must be displayed only once at creation.
+    - The server must not store the plaintext secret.
+    - The server must store a cryptographic digest protected by a
+      server-side pepper kept outside the database.
+    - Credentials must support expiration, revocation, and rotation.
+    - Credentials must have explicitly assigned permissions.
+    - Authentication must derive tenant ownership from the credential.
+    - API keys must never appear in application logs, error responses,
+      URLs, or telemetry.
+
+    Authorization is evaluated separately for each protected operation.
+    A valid credential does not automatically grant permission to
+    perform every operation.

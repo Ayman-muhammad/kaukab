@@ -1,0 +1,20 @@
+# Reusable HTTP response headers for the Kaukab API.
+#
+# Retry-After communicates when a client should retry a request
+# after rate limiting or temporary service unavailability.
+
+RetryAfter:
+  description: |
+    Indicates the minimum number of seconds the client should wait
+    before retrying the request.
+
+    Clients should respect this value and apply additional
+    exponential backoff with jitter where appropriate.
+
+    The server must provide a positive integer value.
+    Clients must not interpret this header as a guarantee that
+    the next request will succeed.
+  schema:
+    type: integer
+    minimum: 1
+  example: 30

@@ -1,0 +1,48 @@
+# Shared error response schema for all Kaukab API operations.
+#
+# Error responses must never expose internal stack traces, database
+# details, credentials, secrets, or sensitive implementation data.
+
+Error:
+  type: object
+  additionalProperties: false
+  required:
+    - error
+  properties:
+    error:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - message
+        - request_id
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: |
+            Stable machine-readable error code.
+
+            Clients should use this field for programmatic error
+            handling rather than parsing the human-readable message.
+
+        message:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: |
+            Safe human-readable error description.
+
+            The message must not disclose internal implementation
+            details, secrets, credentials, or sensitive data.
+
+        request_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: |
+            Request correlation identifier for troubleshooting.
+
+            Clients may provide this identifier to Kaukab support.
+            It must not contain credentials or sensitive information.

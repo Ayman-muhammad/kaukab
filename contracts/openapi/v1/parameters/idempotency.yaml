@@ -1,0 +1,46 @@
+# Reusable request parameters for the Kaukab API.
+#
+# Idempotency protects state-changing operations against duplicate
+# execution when clients retry requests after uncertain outcomes.
+#
+# This parameter defines the client-facing header contract.
+# The backend must implement atomic persistence and concurrency control.
+
+IdempotencyKey:
+  name: Idempotency-Key
+  in: header
+  required: true
+
+  description: |
+    Client-generated key identifying one logical API operation.
+
+    Clients should generate keys using a cryptographically secure
+    random source and reuse the same key when retrying a request
+    whose outcome is uncertain.
+
+    Keys must not contain credentials, personal information,
+    or other sensitive data.
+
+    The server must scope each key to the authenticated tenant
+    and operation. Keys must not be treated as globally unique
+    across unrelated tenants or operations.
+
+    Server-side requirements:
+      - Persist the idempotency key and request outcome atomically.
+      - Associate the key with a canonical representation or
+        cryptographic fingerprint of the request payload.
+      - Return the original result for an identical request replay.
+      - Return HTTP 409 when the same key is reused with a
+        different request payload.
+      - Prevent concurrent requests using the same scoped key
+        from creating duplicate resources.
+      - Never allow an unauthenticated client to reserve a key
+        under another tenant's identity.
+
+  schema:
+    type: string
+    minLength: 16
+    maxLength: 255
+    pattern: '^[A-Za-z0-9._~-]{16,255}$'
+
+  example: research-agent-registration-2026-001

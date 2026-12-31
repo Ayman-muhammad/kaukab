@@ -1,0 +1,6 @@
+# OpenAPI contract validation tooling.
+#
+# Keep contract-validation dependencies separate from the Kaukab
+# Python SDK runtime and development dependencies.
+
+openapi-spec-validator==0.9.0

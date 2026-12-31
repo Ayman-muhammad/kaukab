@@ -1,0 +1,133 @@
+# Agent identity registration endpoint.
+#
+# Tenant ownership is derived exclusively from the authenticated
+# API credential. The client cannot select or override the tenant.
+
+post:
+  tags:
+    - Agents
+
+  operationId: createAgent
+
+  summary: Register an agent
+
+  description: |
+    Registers an agent under the tenant associated with the
+    authenticated API key.
+
+    The authenticated API key must have the agents:write permission.
+
+    Tenant identity is derived exclusively from the authenticated
+    credential. Clients must never supply tenant ownership in the
+    request body.
+
+    Idempotency requirements:
+
+    - Every request must include an Idempotency-Key header.
+    - The first successful registration returns HTTP 201.
+    - Repeating an identical request with the same key returns the
+      original result with HTTP 201.
+    - Reusing the same key with a different payload returns HTTP 409.
+
+    The server must enforce idempotency atomically within the
+    authenticated tenant and operation scope. Concurrent requests
+    using the same key must not create duplicate agents.
+
+  # Machine-readable authorization metadata.
+  # This is a Kaukab-defined OpenAPI extension, not an OAuth scope.
+  x-required-permissions:
+    - agents:write
+
+  parameters:
+    - $ref: "../parameters/idempotency.yaml#/IdempotencyKey"
+
+  requestBody:
+    required: true
+    description: Agent registration details.
+    content:
+      application/json:
+        schema:
+          $ref: "../schemas/agent.yaml#/AgentCreateRequest"
+        example:
+          name: Research Assistant
+          description: An agent used for research tasks.
+
+  responses:
+    "201":
+      description: |
+        Agent successfully registered, or an identical idempotent
+        request replay returned the original registration result.
+      headers:
+        Location:
+          description: URL of the created agent.
+          schema:
+            type: string
+            format: uri-reference
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/agent.yaml#/Agent"
+
+    "400":
+      description: Invalid request or malformed JSON.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/errors.yaml#/Error"
+
+    "401":
+      description: Missing, invalid, expired, or revoked API key.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/errors.yaml#/Error"
+
+    "403":
+      description: Authenticated credential lacks agents:write permission.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/errors.yaml#/Error"
+
+    "409":
+      description: |
+        The idempotency key has already been used for a different
+        request payload within the same tenant and operation scope.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/errors.yaml#/Error"
+
+    "422":
+      description: Request validation failed.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/errors.yaml#/Error"
+
+    "429":
+      description: Rate limit exceeded.
+      headers:
+        Retry-After:
+          $ref: "../headers/retry-after.yaml#/RetryAfter"
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/errors.yaml#/Error"
+
+    "500":
+      description: Internal server error.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/errors.yaml#/Error"
+
+    "503":
+      description: Service temporarily unavailable.
+      headers:
+        Retry-After:
+          $ref: "../headers/retry-after.yaml#/RetryAfter"
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/errors.yaml#/Error"

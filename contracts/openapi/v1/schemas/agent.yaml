@@ -1,0 +1,78 @@
+# Request schema for registering a new agent.
+#
+# Tenant ownership and server-managed fields are deliberately excluded.
+# The server derives tenant ownership from the authenticated credential.
+
+AgentCreateRequest:
+  type: object
+  additionalProperties: false
+  required:
+    - name
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 100
+      description: |
+        Human-readable agent name.
+
+        The service rejects names that contain only whitespace,
+        leading or trailing whitespace, or control characters.
+      example: Research Assistant
+
+    description:
+      type:
+        - string
+        - "null"
+      maxLength: 1000
+      description: |
+        Optional description of the agent.
+
+        The property may be omitted or explicitly set to null.
+        The service rejects control characters.
+      example: An agent used for research tasks.
+
+
+# Response schema returned after successful agent registration.
+#
+# The identifier, status, and creation timestamp are controlled
+# by the server and cannot be supplied by the registration client.
+
+Agent:
+  type: object
+  additionalProperties: false
+  required:
+    - id
+    - name
+    - description
+    - status
+    - created_at
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: Server-generated agent identifier.
+
+    name:
+      type: string
+      minLength: 1
+      maxLength: 100
+      description: Registered agent name.
+
+    description:
+      type:
+        - string
+        - "null"
+      maxLength: 1000
+      description: Agent description, or null when not supplied.
+
+    status:
+      type: string
+      enum:
+        - active
+      description: Initial agent status after successful registration.
+
+    created_at:
+      type: string
+      format: date-time
+      description: Server-generated creation timestamp.

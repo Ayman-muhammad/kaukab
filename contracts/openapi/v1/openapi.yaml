@@ -1,0 +1,45 @@
+openapi: 3.1.0
+
+info:
+  title: Kaukab API
+  version: 1.0.0
+  description: |
+    Kaukab agent identity and authorization API.
+
+    This document is the canonical entry point for the version 1
+    public REST API contract.
+
+    API operations, reusable schemas, and security definitions are
+    maintained in separate files and referenced from this document.
+
+    Tenant ownership is always derived from the authenticated
+    credential. Clients must never supply tenant ownership when
+    creating or accessing tenant-owned resources.
+
+servers:
+  - url: http://localhost:8000
+    description: |
+      Local development server only.
+
+      Non-local deployments must use HTTPS.
+
+# Authentication applies to all operations unless an operation
+# explicitly overrides this security requirement.
+security:
+  - BearerAuthentication: []
+
+tags:
+  - name: Agents
+    description: |
+      Agent identity registration and lifecycle operations.
+
+paths:
+  /v1/agents:
+    $ref: "./paths/agents.yaml"
+
+components:
+  securitySchemes:
+    # The authentication definition is maintained independently
+    # so future API operations can reuse the same security contract.
+    BearerAuthentication:
+      $ref: "./security/authentication.yaml#/BearerAuthentication"
